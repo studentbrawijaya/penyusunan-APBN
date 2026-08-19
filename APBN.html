@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alur Penyusunan APBN — Validated</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #faf9f7;
+    --surface: #ffffff;
+    --ink: #1a1a1a;
+    --ink-soft: #6b6b6b;
+    --line: #e8e6e1;
+    --accent: #2d4a5c;
+    --warm: #c9a87c;
+    --p1: #4a7ba7;
+    --p2: #3d8b6a;
+    --p3: #8b6ba7;
+    --p4: #d4884a;
+    --p5: #c75b7a;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+    min-height: 100vh;
+    padding: 40px 20px;
+  }
+
+  .container { max-width: 1000px; margin: 0 auto; }
+
+  header {
+    text-align: center;
+    margin-bottom: 60px;
+    position: relative;
+  }
+
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -30px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60px;
+    height: 1px;
+    background: var(--warm);
+  }
+
+  .eyebrow {
+    font-size: 0.7rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--warm);
+    margin-bottom: 12px;
+    font-weight: 500;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 300;
+    letter-spacing: -1px;
+    margin-bottom: 12px;
+  }
+
+  h1 strong { font-weight: 600; color: var(--accent); }
+
+  header p {
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+    max-width: 600px;
+    margin: 0 auto;
+    font-weight: 300;
+  }
+
+  /* SLICER */
+  .slicer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 50px auto 60px;
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    max-width: 800px;
+    box-shadow: 0 2px 20px -10px rgba(0,0,0,0.08);
+  }
+
+  .slicer-btn {
+    padding: 10px 20px;
+    border: 1px solid var(--line);
+    background: transparent;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .slicer-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  .slicer-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+
+  .slicer-btn .dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+
+  /* TIMELINE */
+  .timeline {
+    position: relative;
+    padding: 20px 0;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 30px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom,
+      transparent 0%,
+      var(--line) 5%,
+      var(--line) 95%,
+      transparent 100%);
+  }
+
+  .phase-group {
+    margin-bottom: 60px;
+    opacity: 1;
+    transform: translateY(0);
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .phase-group.hidden {
+    opacity: 0;
+    transform: translateY(-20px);
+    max-height: 0;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  .phase-header {
+    position: relative;
+    margin-bottom: 30px;
+    padding-left: 70px;
+  }
+
+  .phase-header::before {
+    content: '';
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 3px solid currentColor;
+    box-shadow: 0 0 0 4px var(--bg);
+  }
+
+  .phase-header h2 {
+    font-size: 0.7rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-weight: 600;
+    opacity: 0.7;
+  }
+
+  .phase-header span {
+    display: block;
+    font-size: 1.3rem;
+    font-weight: 500;
+    margin-top: 4px;
+    letter-spacing: -0.5px;
+  }
+
+  .step {
+    position: relative;
+    margin-left: 70px;
+    margin-bottom: 24px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 28px 32px;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 4px 20px -10px rgba(0,0,0,0.08);
+  }
+
+  .step:hover {
+    transform: translateX(8px);
+    box-shadow: 0 12px 40px -15px rgba(0,0,0,0.15);
+    border-color: currentColor;
+  }
+
+  .step::before {
+    content: '';
+    position: absolute;
+    left: -46px;
+    top: 36px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2px solid currentColor;
+    z-index: 2;
+  }
+
+  .step::after {
+    content: '';
+    position: absolute;
+    left: -34px;
+    top: 42px;
+    width: 34px;
+    height: 2px;
+    background: var(--line);
+  }
+
+  .step-num {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    opacity: 0.6;
+    margin-bottom: 10px;
+  }
+
+  .step h3 {
+    font-size: 1.1rem;
+    font-weight: 500;
+    margin-bottom: 12px;
+    letter-spacing: -0.3px;
+    line-height: 1.4;
+    padding-right: 140px;
+  }
+
+  .step p {
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    font-weight: 300;
+    margin-bottom: 14px;
+  }
+
+  .step ul {
+    list-style: none;
+    margin: 10px 0 14px;
+    padding-left: 0;
+  }
+
+  .step ul li {
+    font-size: 0.88rem;
+    color: var(--ink-soft);
+    padding-left: 18px;
+    position: relative;
+    margin-bottom: 6px;
+    font-weight: 300;
+  }
+
+  .step ul li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: currentColor;
+    opacity: 0.5;
+  }
+
+  .actors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--line);
+  }
+
+  .actor {
+    font-size: 0.72rem;
+    padding: 5px 12px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    color: var(--ink-soft);
+    font-weight: 500;
+    letter-spacing: 0.3px;
+  }
+
+  /* DEADLINE BADGE */
+  .deadline-badge {
+    position: absolute;
+    top: 24px;
+    right: 28px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    background: var(--bg);
+    border: 1px solid currentColor;
+    color: currentColor;
+    white-space: nowrap;
+  }
+
+  .deadline-badge svg {
+    width: 11px;
+    height: 11px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+
+  .deadline-badge .label {
+    opacity: 0.65;
+    font-weight: 500;
+    font-size: 0.62rem;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    margin-right: 2px;
+  }
+
+  /* Legal reference */
+  .legal-ref {
+    margin-top: 14px;
+    padding: 10px 14px;
+    background: rgba(201, 168, 124, 0.08);
+    border-left: 2px solid var(--warm);
+    border-radius: 4px;
+    font-size: 0.75rem;
+    color: var(--ink-soft);
+    font-weight: 400;
+    line-height: 1.6;
+  }
+
+  .legal-ref strong {
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 0.7rem;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .phase-1 { color: var(--p1); }
+  .phase-2 { color: var(--p2); }
+  .phase-3 { color: var(--p3); }
+  .phase-4 { color: var(--p4); }
+  .phase-5 { color: var(--p5); }
+
+  .step.final {
+    background: linear-gradient(135deg, #1a1a1a 0%, #2d4a5c 100%);
+    border-color: transparent;
+    color: white;
+  }
+
+  .step.final h3,
+  .step.final p,
+  .step.final ul li {
+    color: rgba(255,255,255,0.9);
+  }
+
+  .step.final .actor {
+    background: rgba(255,255,255,0.1);
+    border-color: rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.95);
+  }
+
+  .step.final .step-num { color: var(--warm); }
+  .step.final::after { background: var(--warm); }
+
+  .step.final .deadline-badge {
+    background: rgba(201, 168, 124, 0.15);
+    border-color: var(--warm);
+    color: var(--warm);
+  }
+
+  .step.final .legal-ref {
+    background: rgba(255,255,255,0.08);
+    border-left-color: var(--warm);
+    color: rgba(255,255,255,0.75);
+  }
+
+  .step.final .legal-ref strong { color: var(--warm); }
+
+  /* EPILOG SECTION */
+  .epilog {
+    margin-top: 40px;
+    margin-left: 70px;
+    padding: 28px 32px;
+    background: var(--surface);
+    border: 1px dashed var(--warm);
+    border-radius: 12px;
+    position: relative;
+  }
+
+  .epilog::before {
+    content: '';
+    position: absolute;
+    left: -46px;
+    top: 36px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--warm);
+    border: 2px solid var(--warm);
+    z-index: 2;
+  }
+
+  .epilog::after {
+    content: '';
+    position: absolute;
+    left: -34px;
+    top: 42px;
+    width: 34px;
+    height: 2px;
+    background: var(--warm);
+  }
+
+  .epilog-label {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: var(--warm);
+    margin-bottom: 10px;
+  }
+
+  .epilog h3 {
+    font-size: 1.05rem;
+    font-weight: 500;
+    margin-bottom: 14px;
+    letter-spacing: -0.3px;
+    color: var(--ink);
+  }
+
+  .epilog-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .epilog-item {
+    padding: 14px 16px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    border-left: 3px solid var(--warm);
+  }
+
+  .epilog-item .date {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--warm);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .epilog-item .date svg {
+    width: 11px;
+    height: 11px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .epilog-item h4 {
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 4px;
+    letter-spacing: -0.2px;
+  }
+
+  .epilog-item p {
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    font-weight: 300;
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  /* Legal sources section */
+  .legal-sources {
+    margin-top: 80px;
+    padding: 40px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 4px 20px -10px rgba(0,0,0,0.08);
+  }
+
+  .legal-sources h4 {
+    font-size: 0.7rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--warm);
+    margin-bottom: 20px;
+    font-weight: 600;
+  }
+
+  .legal-sources ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .legal-sources li {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.88rem;
+    color: var(--ink);
+    font-weight: 400;
+  }
+
+  .legal-sources li:last-child { border-bottom: none; }
+
+  .legal-sources li strong {
+    display: block;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 4px;
+    font-size: 0.85rem;
+  }
+
+  .legal-sources li span {
+    color: var(--ink-soft);
+    font-size: 0.82rem;
+    font-weight: 300;
+    line-height: 1.6;
+  }
+
+  footer {
+    margin-top: 60px;
+    padding: 30px 20px;
+    text-align: center;
+    border-top: 1px solid var(--line);
+  }
+
+  footer .credit {
+    font-size: 0.72rem;
+    color: var(--ink-soft);
+    opacity: 0.6;
+    letter-spacing: 1px;
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 20px 10px; }
+    .timeline::before { left: 20px; }
+    .phase-header { padding-left: 50px; }
+    .phase-header::before { left: 10px; width: 20px; height: 20px; }
+    .step { margin-left: 50px; padding: 22px 20px; }
+    .step::before { left: -36px; }
+    .step::after { left: -24px; width: 24px; }
+    .step h3 { padding-right: 0; margin-top: 28px; }
+    .deadline-badge {
+      top: 18px;
+      right: 18px;
+      font-size: 0.65rem;
+      padding: 5px 10px;
+    }
+    .deadline-badge .label { display: none; }
+    .epilog { margin-left: 50px; padding: 22px 20px; }
+    .epilog::before { left: -36px; }
+    .epilog::after { left: -24px; width: 24px; }
+    .slicer { gap: 6px; padding: 16px; }
+    .slicer-btn { padding: 8px 14px; font-size: 0.75rem; }
+    .legal-sources { padding: 24px 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="eyebrow"> </div>
+    <h1>Alur Penyusunan <strong>APBN</strong></h1>
+    <p> Berdasarkan UU No. 17/2003, PP No. 17/2017, dan PP No. 6/2023.</p>
+  </header>
+
+  <div class="slicer">
+    <button class="slicer-btn active" data-filter="all">Semua Fase</button>
+    <button class="slicer-btn" data-filter="phase-1">
+      <span class="dot" style="background:var(--p1)"></span>Perencanaan Awal
+    </button>
+    <button class="slicer-btn" data-filter="phase-2">
+      <span class="dot" style="background:var(--p2)"></span>Pagu & Renja
+    </button>
+    <button class="slicer-btn" data-filter="phase-3">
+      <span class="dot" style="background:var(--p3)"></span>Pembicaraan Pendahuluan
+    </button>
+    <button class="slicer-btn" data-filter="phase-4">
+      <span class="dot" style="background:var(--p4)"></span>Penyusunan RKA
+    </button>
+    <button class="slicer-btn" data-filter="phase-5">
+      <span class="dot" style="background:var(--p5)"></span>Penelaahan & Reviu
+    </button>
+  </div>
+
+  <div class="timeline">
+
+    <!-- FASE 1 -->
+    <div class="phase-group" data-phase="phase-1">
+      <div class="phase-header phase-1">
+        <h2>Fase 01</h2>
+        <span>Perencanaan Awal</span>
+      </div>
+
+      <div class="step phase-1">
+        <div class="deadline-badge">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span class="label">Deadline</span>Januari
+        </div>
+        <div class="step-num">LANGKAH 01</div>
+        <h3>Tema, Sasaran & Prioritas Pembangunan Nasional</h3>
+        <p>Menteri Perencanaan (Bappenas) menyusun tema, sasaran, Arah Kebijakan, dan Prioritas Pembangunan Nasional untuk tahun yang direncanakan berdasarkan evaluasi kinerja tahun sebelumnya. Evaluasi diselesaikan paling lambat <b>minggu kedua Januari</b>, dan tema disampaikan kepada Presiden untuk disetujui paling lambat <b>bulan Januari</b>.</p>
+        <div class="actors">
+          <span class="actor">Bappenas</span>
+          <span class="actor">Presiden</span>
+        </div>
+        <div class="legal-ref">
+          <strong>Dasar Hukum</strong>
+          PP 17/2017 Pasal 5 ayat (4) & Pasal 7 ayat (3) · PP 6/2023 Pasal 26 ayat (1)-(3)
+        </div>
+      </div>
+
+      <div class="step phase-1">
+        <div class="deadline-badge">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span class="label">Deadline</span>Februari
+        </div>
+        <div class="step-num">LANGKAH 02</div>
+        <h3>Tinjau Ulang Angka Dasar & Prakiraan Maju</h3>
+        <p>Kementerian/Lembaga menyusun <b>angka prakiraan maju 3 (tiga) tahun</b>. Menteri Keuangan dan Menteri Perencanaan melakukan tinjau ulang (review) angka dasar mengacu pada: realisasi tahun sebelumnya, program tahun berjalan, prakiraan maju tahun pertama, dan hasil evaluasi kinerja pembangunan serta anggaran. Tinjau ulang diselesaikan paling lambat <b>bulan Februari</b>.</p>
+        <div class="actors">
+          <span class="actor">K/L</span>
+          <span class="actor">Kemenkeu</span>
+          <span class="actor">Bappenas</span>
+        </div>
+        <div class="legal-ref">
+          <strong>Dasar Hukum</strong>
+          PP 17/2017 Pasal 8 ayat (5) · PP 6/2023 Pasal 27
+        </div>
+      </div>
+
+      <div class="step phase-1">
+        <div class="deadline-badge">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span class="label">Deadline</span>Minggu ke-3 Februari
+        </div>
+        <div class="step-num">LANGKAH 03</div>
+        <h3>Kerangka Ekonomi Makro & KEM-PPKF</h3>
+        <p>Menteri Keuangan dan Menteri Perencanaan bersama-sama menentukan besaran indikator ekonomi makro, menyusun Kerangka Ekonomi Makro, Pokok-Pokok Kebijakan Fiskal (KEM-PPKF), dan ketersediaan anggaran. Disampaikan kepada Presiden paling lambat <b>minggu ketiga Februari</b> untuk mendapat persetujuan. Selanjutnya, ketersediaan anggaran yang telah disetujui disampaikan kepada Menteri Perencanaan paling lambat <b>minggu pertama Maret</b>.</p>
+        <div class="actors">
+          <span class="actor">Kemenkeu</span>
+          <span class="actor">Bappenas</span>
+        </div>
+        <div class="legal-ref">
+          <strong>Dasar Hukum</strong>
+          PP 17/2017 Pasal 9 ayat (6)-(7) · UU 17/2003 Pasal 13 ayat (1)
+        </div>
+      </div>
+
+      <div class="step phase-1">
+        <div class="deadline-badge">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span class="label">Deadline</span>Maret
+        </div>
+        <div class="step-num">LANGKAH 04</div>
+        <h3>Penyiapan Rancangan Awal RKP</h3>
+        <p>Bappenas menyiapkan rancangan awal RKP yang memuat: tema, sasaran, Arah Kebijakan, Prioritas Pembangunan, kerangka ekonomi makro, serta program K/L, lintas K/L, dan kewilayahan dalam bentuk kerangka regulasi dan kerangka pendanaan indikatif. Rancangan awal RKP disampaikan kepada Presiden melalui Menko Perekonomian pada <b>bulan Maret</b>.</p>
+        <div class="actors">
+          <span class="actor">Bappenas</span>
+        </div>
+        <div class="legal-ref">
+          <strong>Dasar Hukum</strong>
+          PP 17/2017 Pasal 10 & Pasal 14 ayat (1)
+        </div>
+      </div>
+    </div>
+
+    <!-- FASE 2 -->
+    <div class="phase-group" data-phase="phase-2">
+      <div class="phase-header phase-2">
+        <h2>Fase 02</h2>
+        <span>Pagu Indikatif & Renja K/L</span>
+      </div>
+
+      <div class="step phase-2">
+        <div class="deadline-badge">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span class="label">Deadline</span>Maret
+        </div>
+        <div class="step-num">LANGKAH 05</div>
+        <h3>Penyusunan Pagu Indikatif K/L</h3>
+        <p>Menteri Keuangan dan Menteri Perencanaan bersama-sama mengalokasikan ketersediaan anggaran ke dalam program dalam rangka penyusunan <b>rancangan Pagu Indikatif K/L</b>. Disampaikan kepada K/L melalui <b>Surat Bersama</b> kedua menteri pada <b>bulan Maret</b>, bersamaan dengan penyampaian rancangan awal RKP yang telah disetujui Presiden.</p>
+        <div class="actors">
+          <span class="actor">Kemenkeu</span>
+          <span class="actor">Bappenas</span>
+        </div>
+        <div class="legal-ref">
+          <strong>Dasar Hukum</strong>
+          PP 17/2017 Pasal 11 & Pasal 14 ayat (3) · PP 6/2023 Pasal 28 ayat (1)-(2)
+        </div>
+      </div>
+
+      <div class="step phase-2">
+        <div class="deadline-badge">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span class="label">Deadline</span>Minggu ke-2 April
+        </div>
+        <div class="step-num">LANGKAH 06</div>
+        <h3>Penyusunan Rancangan Renja K/L</h3>
+        <p>Menteri/Pimpinan Lembaga menyusun rancangan Renja K/L mengacu pada:</p>
+        <ul>
+          <li>Renstra K/L</li>
+          <li>Rancangan awal RKP</li>
+          <li>Pagu Indikatif K/L</li>
+        </ul>
+        <p>Rancangan Renja-K/L disampaikan kepada Bappenas dan Kemenkeu paling lambat <b>minggu kedua April</b>. Diikuti <b>pertemuan 3 (tiga) pihak</b> antara Bappenas, Kemenkeu, dan K/L untuk penelaahan. Hasil penelaahan bersifat <b>mengikat</b>.</p>
+        <div class="actors">
+          <span class="actor">K/L</span>
+          <span class="actor">Bappenas</span>
+          <span class="actor">Kemenkeu</span>
+        </div>
+        <div class="legal-ref">
+          <strong>Dasar Hukum</strong>
+          PP 17/2017 Pasal 15 ayat (3) & Pasal 16 · PP 6/2023 Pasal 28 ayat (3)-(6)
+        </div>
+      </div>
+    </div>
+
+    <!-- FASE 3 -->
+    <div class="phase-group" data-phase="phase-3">
+      <div class="phase-header phase-3">
+        <h2>Fase 03</h2>
+        <span>Pembicaraan Pendahuluan APBN</span>
+      </div>
+
+      <div class="step phase-3">
+        <div class="deadline-badge">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span class="label">Deadline</span>Mei
+        </div>
+        <div class="step-num">LANGKAH 07</div>
+        <h3>Pembicaraan Pendahuluan dengan DPR</h3>
+        <p>Rancangan RKP, Kerangka Ekonomi Makro, dan Pokok-Pokok Kebijakan Fiskal dibahas bersama Pemerintah dan DPR pada <b>bulan Mei</b> sebagai bahan pembicaraan pendahuluan rancangan APBN. Sebelumnya, Pemerintah menyampaikan pokok-pokok kebijakan fiskal dan kerangka ekonomi makro kepada DPR paling lambat <b>pertengahan Mei</b>. Hasil pembahasan menjadi dasar pemutakhiran ketersediaan anggaran.</p>
+        <div class="actors">
+          <span class="actor">Pemerintah</span>
+          <span class="actor">DPR</span>
+        </div>
+        <div class="legal-ref">
+          <strong>Dasar Hukum</strong>
+          PP 17/2017 Pasal 17 ayat (2) · UU 17/2003 Pasal 13 ayat (1)-(2)
+        </div>
+      </div>
+
+      <div class="step phase-3">
+        <div class="deadline-badge">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span class="label">Deadline</span>Akhir Juni
+        </div>
+        <div class="step-num">LANGKAH 08</div>
+        <h3>Penetapan RKP & Pagu Anggaran K/L</h3>
+        <p>Berdasarkan hasil pembicaraan pendahuluan, dilakukan pemutakhiran RKP dan alokasi anggaran menurut program menjadi <b>Rancangan Pagu Anggaran K/L</b>. Pemutakhiran disampaikan kepada Presiden pada <b>bulan Juni</b>. RKP ditetapkan dengan Peraturan Presiden paling lambat <b>bulan Juni</b>, dan Pagu Anggaran K/L disampaikan melalui Surat Bersama paling lambat <b>akhir bulan Juni</b>.</p>
+        <div class="actors">
+          <span class="actor">Presiden</span>
+          <span class="actor">Kemenkeu</span>
+          <span class="actor">Bappenas</span>
+        </div>
+        <div class="legal-ref">
+          <strong>Dasar Hukum</strong>
+          PP 17/2017 Pasal 18-21 · PP 6/2023 Pasal 29 ayat (1)-(4)
+        </div>
+      </div>
+    </div>
+
+    <!-- FASE 4 -->
+    <div class="phase-group" data-phase="phase-4">
+      <div class="phase-header phase-4">
+        <h2>Fase 04</h2>
+        <span>Penyusunan RKA-K/L</span>
+      </div>
+
+      <div class="step phase-4">
+        <div class="deadline-badge">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span class="label">Periode</span>Juni – Juli
+        </div>
+        <div class="step-num">LANGKAH 09</div>
+        <h3>Penyusunan RKA-K/L</h3>
+        <p>Menteri/Pimpinan Lembaga menyusun RKA-K/L berdasarkan:</p>
+        <ul>
+          <li>RKP & Renja K/L yang telah dimutakhirkan</li>
+          <li>Pagu Anggaran K/L</li>
+          <li>Standar biaya</li>
+        </ul>
+        <p>Dengan memperhatikan RPJM Nasional, KAJM, KEM-PPKF, dan Renstra K/L. Menggunakan pendekatan: <b>kerangka pengeluaran jangka menengah, penganggaran terpadu, dan penganggaran berbasis kinerja</b>. Disusun setelah Pagu Anggaran K/L diterima (akhir Juni), dan diserahkan untuk penelaahan sebelum <b>bulan Juli</b>.</p>
+        <div class="actors">
+          <span class="actor">K/L</span>
+        </div>
+        <div class="legal-ref">
+          <strong>Dasar Hukum</strong>
+          PP 17/2017 Pasal 23 ayat (1) · PP 6/2023 Pasal 6 & Pasal 29 ayat (5)-(6)
+        </div>
+      </div>
+    </div>
+
+    <!-- FASE 5 -->
+    <div class="phase-group" data-phase="phase-5">
+      <div class="phase-header phase-5">
+        <h2>Fase 05</h2>
+        <span>Penelaahan & Reviu</span>
+      </div>
+
+      <div class="step phase-5">
+        <div class="deadline-badge">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span class="label">Periode</span>Juni – Juli
+        </div>
+        <div class="step-num">LANGKAH 10</div>
+        <h3>Reviu Internal oleh APIP</h3>
+        <p>Untuk meningkatkan kualitas RKA-K/L, Menteri/Pimpinan Lembaga <b>menugaskan Aparat Pengawasan Intern Pemerintah (APIP)</b> — BPKP/Inspektorat Jenderal — melakukan <b>reviu RKA-K/L</b> dengan pendekatan berbasis risiko. Reviu dilakukan sebelum RKA-K/L disampaikan kepada Menteri Keuangan untuk penelaahan.</p>
+        <div class="actors">
+          <span class="actor">APIP / BPKP</span>
+          <span class="actor">K/L</span>
+        </div>
+        <div class="legal-ref">
+          <strong>Dasar Hukum</strong>
+          PP 6/2023 Pasal 29 ayat (7) · Penjelasan Pasal 29 ayat (7)
+        </div>
+      </div>
+
+      <div class="step phase-5">
+        <div class="deadline-badge">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span class="label">Deadline</span>Juli
+        </div>
+        <div class="step-num">LANGKAH 11</div>
+        <h3>Penelaahan Terintegrasi</h3>
+        <p>Penelaahan dilakukan secara terintegrasi yang dikoordinasikan oleh Kementerian Keuangan:</p>
+        <ul>
+          <li><b>Bappenas</b> → kesesuaian pencapaian sasaran RKA-K/L dengan Renja-K/L dan RKP</li>
+          <li><b>Kemenkeu</b> → kesesuaian RKA-K/L dengan efisiensi dan efektivitas belanja K/L</li>
+        </ul>
+        <p>Dilakukan pula <b>sinkronisasi belanja pemerintah pusat dan transfer ke daerah</b>. Penelaahan diselesaikan paling lambat <b>bulan Juli</b>. Hasil penelaahan bersifat <b>mengikat</b> dan menjadi himpunan RKA-K/L.</p>
+        <div class="actors">
+          <span class="actor">Bappenas</span>
+          <span class="actor">Kemenkeu</span>
+        </div>
+        <div class="legal-ref">
+          <strong>Dasar Hukum</strong>
+          PP 17/2017 Pasal 23 ayat (2)-(4) · PP 6/2023 Pasal 25 & Pasal 30 ayat (1)-(6)
+        </div>
+      </div>
+
+      <div class="step phase-5 final">
+        <div class="deadline-badge">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span class="label">Deadline</span>Agustus
+        </div>
+        <div class="step-num">LANGKAH 12</div>
+        <h3>Himpunan RKA-K/L → Rancangan UU APBN</h3>
+        <p>Kementerian Keuangan menghimpun RKA-K/L hasil penelaahan untuk digunakan sebagai bahan penyusunan <b>Rancangan UU APBN beserta Nota Keuangan</b> dan dokumen pendukungnya. Rancangan dibahas dalam sidang kabinet, lalu disampaikan Pemerintah ke DPR pada <b>bulan Agustus</b>. DPR mengambil keputusan paling lambat <b>2 bulan sebelum tahun anggaran dilaksanakan</b> (akhir Oktober).</p>
+        <div class="actors">
+          <span class="actor">Kemenkeu</span>
+          <span class="actor">Presiden</span>
+          <span class="actor">DPR</span>
+        </div>
+        <div class="legal-ref">
+          <strong>Dasar Hukum</strong>
+          PP 17/2017 Pasal 24-25 · PP 6/2023 Pasal 31 ayat (1)-(4) · UU 17/2003 Pasal 15 ayat (1)-(4)
+        </div>
+      </div>
+    </div>
+
+    <!-- EPILOG: Pasca-Pengesahan APBN -->
+    <div class="phase-group" data-phase="phase-5">
+      <div class="epilog">
+        <div class="epilog-label"> PASCA-PENGESAHAN APBN</div>
+        <h3>Dari UU APBN hingga DIPA Disahkan</h3>
+        <p style="font-size: 0.88rem; color: var(--ink-soft); font-weight: 300; margin-bottom: 8px;">Setelah APBN disetujui DPR menjadi Undang-Undang, proses berlanjut dengan penetapan rincian APBN dan pengesahan DIPA sebagai dokumen pelaksanaan anggaran.</p>
+
+        <div class="epilog-grid">
+          <div class="epilog-item">
+            <div class="date">
+              <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              30 November
+            </div>
+            <h4>Perpres Rincian APBN</h4>
+            <p>Presiden menetapkan rincian APBN (termasuk alokasi K/L dan BUN) melalui Peraturan Presiden paling lambat tanggal 30 November.</p>
+          </div>
+
+          <div class="epilog-item">
+            <div class="date">
+              <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              31 Desember
+            </div>
+            <h4>Pengesahan DIPA</h4>
+            <p>Menteri Keuangan mengesahkan DIPA Bagian Anggaran K/L dan BUN paling lambat tanggal 31 Desember, sebagai acuan pelaksanaan anggaran tahun berikutnya.</p>
+          </div>
+        </div>
+
+        <div class="legal-ref" style="margin-top: 20px;">
+          <strong>Dasar Hukum</strong>
+          PP 6/2023 Pasal 39 ayat (4) & Pasal 40 ayat (3)
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- LEGAL SOURCES -->
+  <div class="legal-sources">
+    <h4>Dasar Hukum</h4>
+    <ul>
+      <li>
+        <strong>Undang-Undang No. 17 Tahun 2003 tentang Keuangan Negara</strong>
+            </li>
+      <li>
+        <strong>Peraturan Pemerintah No. 17 Tahun 2017 tentang Sinkronisasi Proses Perencanaan dan Penganggaran Pembangunan Nasional</strong>
+      </li>
+      <li>
+        <strong>Peraturan Pemerintah No. 6 Tahun 2023 tentang Penyusunan Rencana Kerja dan Anggaran</strong>
+     </li>
+    </ul>
+  </div>
+
+  <footer>
+    <div class="credit">© 2026 — Microsite Edukasi Anggaran Negara · Konten Tervalidasi</div>
+  </footer>
+
+</div>
+
+<script>
+  const buttons = document.querySelectorAll('.slicer-btn');
+  const phaseGroups = document.querySelectorAll('.phase-group');
+
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const filter = btn.dataset.filter;
+      
+      buttons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      phaseGroups.forEach(group => {
+        if (filter === 'all' || group.dataset.phase === filter) {
+          group.classList.remove('hidden');
+        } else {
+          group.classList.add('hidden');
+        }
+      });
+    });
+  });
+</script>
+</body>
+</html>
