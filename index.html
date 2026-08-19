@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Alur Penyusunan APBN — Validated</title>
+<title>Alur Penyusunan APBN</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -20,6 +20,7 @@
     --p3: #8b6ba7;
     --p4: #d4884a;
     --p5: #c75b7a;
+    --p6: #2d4a5c;
   }
 
   body {
@@ -76,13 +77,270 @@
     font-weight: 300;
   }
 
-  /* SLICER */
+  /* ========== SIKLUS CIRCLE ========== */
+  .siklus-circle {
+    margin: 60px auto 40px;
+    padding: 40px 20px 30px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 4px 20px -10px rgba(0,0,0,0.06);
+    position: relative;
+  }
+
+  .siklus-header {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .siklus-title {
+    font-size: 0.7rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--warm);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .siklus-subtitle {
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    font-weight: 300;
+    font-style: italic;
+  }
+
+  .siklus-wrapper {
+    position: relative;
+    max-width: 560px;
+    margin: 0 auto;
+    aspect-ratio: 1;
+  }
+
+  .siklus-svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  /* Segments */
+  .siklus-segment {
+    cursor: pointer;
+    transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    transform-origin: 280px 280px;
+  }
+
+  .siklus-segment:hover {
+    transform: scale(1.03);
+    filter: brightness(1.08);
+  }
+
+  .siklus-segment.dimmed {
+    opacity: 0.3;
+  }
+
+  .siklus-segment.active path {
+    stroke: var(--ink);
+    stroke-width: 2.5;
+  }
+
+  .siklus-segment path {
+    transition: all 0.35s ease;
+    stroke: var(--surface);
+    stroke-width: 1.5;
+  }
+
+  /* Segment labels */
+  .siklus-seg-label {
+    font-size: 11px;
+    font-weight: 600;
+    fill: var(--surface);
+    pointer-events: none;
+    letter-spacing: 0.3px;
+  }
+
+  .siklus-seg-month {
+    font-size: 9px;
+    font-weight: 500;
+    fill: rgba(255,255,255,0.85);
+    pointer-events: none;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .siklus-seg-count {
+    font-size: 9px;
+    font-weight: 600;
+    fill: rgba(255,255,255,0.95);
+    pointer-events: none;
+  }
+
+  /* Center circle */
+  .siklus-center-bg {
+    fill: var(--surface);
+    stroke: var(--line);
+    stroke-width: 1;
+  }
+
+  .siklus-center-icon {
+    fill: none;
+    stroke: var(--warm);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .siklus-center-title {
+    font-size: 14px;
+    font-weight: 600;
+    fill: var(--ink);
+    letter-spacing: -0.3px;
+  }
+
+  .siklus-center-sub {
+    font-size: 9px;
+    font-weight: 500;
+    fill: var(--ink-soft);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  .siklus-center-stat {
+    font-size: 10px;
+    font-weight: 500;
+    fill: var(--warm);
+    letter-spacing: 0.3px;
+  }
+
+  /* Month ticks */
+  .siklus-month-tick {
+    font-size: 8.5px;
+    font-weight: 600;
+    fill: var(--ink-soft);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  /* Tooltip */
+  .siklus-tooltip {
+    position: absolute;
+    background: var(--ink);
+    color: var(--surface);
+    padding: 14px 18px;
+    border-radius: 10px;
+    font-size: 0.78rem;
+    max-width: 260px;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: all 0.25s ease;
+    z-index: 10;
+    box-shadow: 0 10px 30px -10px rgba(0,0,0,0.3);
+    line-height: 1.5;
+  }
+
+  .siklus-tooltip.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .siklus-tooltip-title {
+    font-weight: 600;
+    font-size: 0.82rem;
+    margin-bottom: 6px;
+    color: var(--warm);
+    letter-spacing: 0.3px;
+  }
+
+  .siklus-tooltip-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .siklus-tooltip-list li {
+    padding: 3px 0;
+    padding-left: 14px;
+    position: relative;
+    font-size: 0.74rem;
+    color: rgba(255,255,255,0.85);
+  }
+
+  .siklus-tooltip-list li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--warm);
+    opacity: 0.7;
+  }
+
+  .siklus-tooltip::after {
+    content: '';
+    position: absolute;
+    bottom: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 12px;
+    height: 12px;
+    background: var(--ink);
+    clip-path: polygon(50% 100%, 0 0, 100% 0);
+  }
+
+  /* Legend */
+  .siklus-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px dashed var(--line);
+    justify-content: center;
+  }
+
+  .siklus-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.72rem;
+    color: var(--ink-soft);
+    font-weight: 400;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+
+  .siklus-legend-item:hover {
+    color: var(--ink);
+  }
+
+  .siklus-legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+  }
+
+  /* Mobile fallback */
+  @media (max-width: 640px) {
+    .siklus-wrapper {
+      max-width: 100%;
+    }
+    .siklus-seg-label { font-size: 9px; }
+    .siklus-seg-month { font-size: 7.5px; }
+    .siklus-seg-count { font-size: 7.5px; }
+    .siklus-center-title { font-size: 12px; }
+    .siklus-center-sub { font-size: 7.5px; }
+    .siklus-center-stat { font-size: 8.5px; }
+    .siklus-month-tick { font-size: 7px; }
+    .siklus-legend { gap: 8px 14px; }
+    .siklus-legend-item { font-size: 0.68rem; }
+    .siklus-tooltip { max-width: 220px; font-size: 0.72rem; }
+  }
+
+  /* ========== SLICER ========== */
   .slicer {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: 8px;
-    margin: 50px auto 60px;
+    margin: 40px auto 60px;
     padding: 20px;
     background: var(--surface);
     border: 1px solid var(--line);
@@ -101,8 +359,6 @@
     color: var(--ink-soft);
     cursor: pointer;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    position: relative;
-    overflow: hidden;
   }
 
   .slicer-btn:hover {
@@ -126,11 +382,8 @@
     vertical-align: middle;
   }
 
-  /* TIMELINE */
-  .timeline {
-    position: relative;
-    padding: 20px 0;
-  }
+  /* ========== TIMELINE ========== */
+  .timeline { position: relative; padding: 20px 0; }
 
   .timeline::before {
     content: '';
@@ -139,11 +392,7 @@
     top: 0;
     bottom: 0;
     width: 2px;
-    background: linear-gradient(to bottom,
-      transparent 0%,
-      var(--line) 5%,
-      var(--line) 95%,
-      transparent 100%);
+    background: linear-gradient(to bottom, transparent 0%, var(--line) 5%, var(--line) 95%, transparent 100%);
   }
 
   .phase-group {
@@ -306,7 +555,6 @@
     letter-spacing: 0.3px;
   }
 
-  /* DEADLINE BADGE */
   .deadline-badge {
     position: absolute;
     top: 24px;
@@ -345,7 +593,6 @@
     margin-right: 2px;
   }
 
-  /* Legal reference */
   .legal-ref {
     margin-top: 14px;
     padding: 10px 14px;
@@ -382,9 +629,7 @@
 
   .step.final h3,
   .step.final p,
-  .step.final ul li {
-    color: rgba(255,255,255,0.9);
-  }
+  .step.final ul li { color: rgba(255,255,255,0.9); }
 
   .step.final .actor {
     background: rgba(255,255,255,0.1);
@@ -409,7 +654,6 @@
 
   .step.final .legal-ref strong { color: var(--warm); }
 
-  /* EPILOG SECTION */
   .epilog {
     margin-top: 40px;
     margin-left: 70px;
@@ -513,7 +757,6 @@
     margin: 0;
   }
 
-  /* Legal sources section */
   .legal-sources {
     margin-top: 80px;
     padding: 40px;
@@ -532,10 +775,7 @@
     font-weight: 600;
   }
 
-  .legal-sources ul {
-    list-style: none;
-    padding: 0;
-  }
+  .legal-sources ul { list-style: none; padding: 0; }
 
   .legal-sources li {
     padding: 14px 0;
@@ -598,6 +838,7 @@
     .slicer { gap: 6px; padding: 16px; }
     .slicer-btn { padding: 8px 14px; font-size: 0.75rem; }
     .legal-sources { padding: 24px 20px; }
+    .siklus-circle { padding: 24px 10px 20px; margin: 40px auto 30px; }
   }
 </style>
 </head>
@@ -609,6 +850,66 @@
     <h1>Alur Penyusunan <strong>APBN</strong></h1>
     <p> Berdasarkan UU No. 17/2003, PP No. 17/2017, dan PP No. 6/2023.</p>
   </header>
+
+  <!-- ========== SIKLUS CIRCLE ========== -->
+  <section class="siklus-circle">
+    <div class="siklus-header">
+      <div class="siklus-title">Siklus  APBN</div>
+      <div class="siklus-subtitle">Klik segmen untuk memfilter timeline di bawah</div>
+    </div>
+
+    <div class="siklus-wrapper">
+      <svg class="siklus-svg" viewBox="0 0 560 560" id="siklusSvg">
+        <defs>
+          <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur in="SourceAlpha" stdDeviation="3"/>
+            <feOffset dx="0" dy="2" result="offsetblur"/>
+            <feComponentTransfer>
+              <feFuncA type="linear" slope="0.15"/>
+            </feComponentTransfer>
+            <feMerge>
+              <feMergeNode/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+        </defs>
+
+        <!-- Month ticks (12 bulan di luar ring) -->
+        <g id="monthTicks"></g>
+
+        <!-- Segments akan di-generate via JS -->
+        <g id="segments" filter="url(#softShadow)"></g>
+
+        <!-- Segment labels -->
+        <g id="segmentLabels"></g>
+
+        <!-- Center circle -->
+        <circle class="siklus-center-bg" cx="280" cy="280" r="110"/>
+        
+        <!-- Center icon (calendar) -->
+        <g transform="translate(280, 220)">
+          <rect class="siklus-center-icon" x="-14" y="-10" width="28" height="24" rx="3"/>
+          <line class="siklus-center-icon" x1="-8" y1="-14" x2="-8" y2="-6"/>
+          <line class="siklus-center-icon" x1="8" y1="-14" x2="8" y2="-6"/>
+          <line class="siklus-center-icon" x1="-14" y1="-2" x2="14" y2="-2"/>
+        </g>
+
+        <!-- Center text -->
+        <text class="siklus-center-title" x="280" y="265" text-anchor="middle">Siklus APBN</text>
+        <text class="siklus-center-sub" x="280" y="285" text-anchor="middle">Januari hingga Desember</text>
+        <text class="siklus-center-stat" x="280" y="310" text-anchor="middle"> </text>
+        <text class="siklus-center-stat" x="280" y="325" text-anchor="middle" style="font-size: 8.5px; opacity: 0.7;"> </text>
+      </svg>
+
+      <!-- Tooltip -->
+      <div class="siklus-tooltip" id="siklusTooltip">
+        <div class="siklus-tooltip-title" id="tooltipTitle"></div>
+        <ul class="siklus-tooltip-list" id="tooltipList"></ul>
+      </div>
+    </div>
+
+    <div class="siklus-legend" id="siklusLegend"></div>
+  </section>
 
   <div class="slicer">
     <button class="slicer-btn active" data-filter="all">Semua Fase</button>
@@ -630,7 +931,6 @@
   </div>
 
   <div class="timeline">
-
     <!-- FASE 1 -->
     <div class="phase-group" data-phase="phase-1">
       <div class="phase-header phase-1">
@@ -906,10 +1206,10 @@
       </div>
     </div>
 
-    <!-- EPILOG: Pasca-Pengesahan APBN -->
+    <!-- EPILOG -->
     <div class="phase-group" data-phase="phase-5">
       <div class="epilog">
-        <div class="epilog-label"> PASCA-PENGESAHAN APBN</div>
+        <div class="epilog-label">EPILOG · PASCA-PENGESAHAN APBN</div>
         <h3>Dari UU APBN hingga DIPA Disahkan</h3>
         <p style="font-size: 0.88rem; color: var(--ink-soft); font-weight: 300; margin-bottom: 8px;">Setelah APBN disetujui DPR menjadi Undang-Undang, proses berlanjut dengan penetapan rincian APBN dan pengesahan DIPA sebagai dokumen pelaksanaan anggaran.</p>
 
@@ -939,7 +1239,6 @@
         </div>
       </div>
     </div>
-
   </div>
 
   <!-- LEGAL SOURCES -->
@@ -948,10 +1247,10 @@
     <ul>
       <li>
         <strong>Undang-Undang No. 17 Tahun 2003 tentang Keuangan Negara</strong>
-            </li>
+           </li>
       <li>
         <strong>Peraturan Pemerintah No. 17 Tahun 2017 tentang Sinkronisasi Proses Perencanaan dan Penganggaran Pembangunan Nasional</strong>
-      </li>
+    </li>
       <li>
         <strong>Peraturan Pemerintah No. 6 Tahun 2023 tentang Penyusunan Rencana Kerja dan Anggaran</strong>
      </li>
@@ -959,28 +1258,319 @@
   </div>
 
   <footer>
-    <div class="credit">© 2026 — Microsite Edukasi Anggaran Negara · Konten Tervalidasi</div>
+    <div class="credit">© 2026 </div>
   </footer>
 
 </div>
 
 <script>
-  const buttons = document.querySelectorAll('.slicer-btn');
-  const phaseGroups = document.querySelectorAll('.phase-group');
+  // ========== DATA SIKLUS ==========
+  const siklusData = [
+    {
+      id: 'phase-1',
+      label: 'Perencanaan',
+      month: 'Jan – Mar',
+      color: '#4a7ba7',
+      steps: 4,
+      items: [
+        'Tema & Prioritas Pembangunan (Jan)',
+        'Peninjauan Ulang Angka Dasar (Feb)',
+        'KEM-PPKF (Feb Mg-3)',
+        'Rancangan Awal RKP (Mar)'
+      ]
+    },
+    {
+      id: 'phase-2',
+      label: 'Pagu & Renja K/L',
+      month: 'Mar – Apr',
+      color: '#3d8b6a',
+      steps: 2,
+      items: [
+        'Pagu Indikatif K/L (Mar)',
+        'Renja K/L + Pertemuan 3 Pihak (Apr Mg-2)'
+      ]
+    },
+    {
+      id: 'phase-3',
+      label: 'Pembicaraan Pendahuluan',
+      month: 'Mei – Jun',
+      color: '#8b6ba7',
+      steps: 2,
+      items: [
+        'Pembicaraan Pendahuluan DPR (Mei)',
+        'Penetapan RKP & Pagu Anggaran (Jun)'
+      ]
+    },
+    {
+      id: 'phase-4',
+      label: 'Penyusunan RKA-K/L',
+      month: 'Jun – Jul',
+      color: '#d4884a',
+      steps: 1,
+      items: [
+        'Penyusunan RKA-K/L (Jun-Jul)'
+      ]
+    },
+    {
+      id: 'phase-5',
+      label: 'Penelaahan & Pengesahan',
+      month: 'Jul – Okt',
+      color: '#c75b7a',
+      steps: 3,
+      items: [
+        'Reviu APIP (Jun-Jul)',
+        'Penelaahan Terintegrasi (Jul)',
+        'RUU APBN ke DPR (Ags) → Keputusan DPR (Okt)'
+      ]
+    },
+    {
+      id: 'phase-5',
+      label: 'Pasca-Pengesahan',
+      month: 'Nov – Des',
+      color: '#c9a87c',
+      steps: 2,
+      items: [
+        'Perpres Rincian APBN (30 Nov)',
+        'Pengesahan DIPA (31 Des)'
+      ]
+    }
+  ];
 
-  buttons.forEach(btn => {
+  // ========== BUILD SIKLUS ==========
+  const svg = document.getElementById('siklusSvg');
+  const segmentsG = document.getElementById('segments');
+  const labelsG = document.getElementById('segmentLabels');
+  const monthTicksG = document.getElementById('monthTicks');
+  const legendG = document.getElementById('siklusLegend');
+  const tooltip = document.getElementById('siklusTooltip');
+  const tooltipTitle = document.getElementById('tooltipTitle');
+  const tooltipList = document.getElementById('tooltipList');
+
+  const CX = 280, CY = 280;
+  const R_OUTER = 240;
+  const R_INNER = 130;
+  const R_TICK = 258;
+  const R_LABEL = 185;
+  const TOTAL = siklusData.length;
+  const ANGLE_PER = 360 / TOTAL;
+  const GAP_DEG = 2;
+
+  // Helper: polar to cartesian
+  function polarToCartesian(cx, cy, r, angleDeg) {
+    const rad = (angleDeg - 90) * Math.PI / 180;
+    return {
+      x: cx + r * Math.cos(rad),
+      y: cy + r * Math.sin(rad)
+    };
+  }
+
+  // Helper: create arc path
+  function arcPath(cx, cy, rOuter, rInner, startAngle, endAngle) {
+    const start1 = polarToCartesian(cx, cy, rOuter, startAngle);
+    const end1 = polarToCartesian(cx, cy, rOuter, endAngle);
+    const start2 = polarToCartesian(cx, cy, rInner, endAngle);
+    const end2 = polarToCartesian(cx, cy, rInner, startAngle);
+    const largeArc = endAngle - startAngle > 180 ? 1 : 0;
+
+    return [
+      'M', start1.x, start1.y,
+      'A', rOuter, rOuter, 0, largeArc, 1, end1.x, end1.y,
+      'L', start2.x, start2.y,
+      'A', rInner, rInner, 0, largeArc, 0, end2.x, end2.y,
+      'Z'
+    ].join(' ');
+  }
+
+  // Build segments
+  siklusData.forEach((phase, i) => {
+    const startAngle = i * ANGLE_PER + GAP_DEG / 2;
+    const endAngle = (i + 1) * ANGLE_PER - GAP_DEG / 2;
+    const midAngle = (startAngle + endAngle) / 2;
+
+    // Arc path
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', arcPath(CX, CY, R_OUTER, R_INNER, startAngle, endAngle));
+    path.setAttribute('fill', phase.color);
+    path.setAttribute('data-phase', phase.id);
+    path.setAttribute('data-index', i);
+
+    const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    group.setAttribute('class', 'siklus-segment');
+    group.setAttribute('data-phase', phase.id);
+    group.setAttribute('data-index', i);
+    group.appendChild(path);
+    segmentsG.appendChild(group);
+
+    // Label (phase name)
+    const labelPos = polarToCartesian(CX, CY, R_LABEL, midAngle);
+    const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    label.setAttribute('class', 'siklus-seg-label');
+    label.setAttribute('x', labelPos.x);
+    label.setAttribute('y', labelPos.y - 8);
+    label.setAttribute('text-anchor', 'middle');
+    label.textContent = phase.label;
+    labelsG.appendChild(label);
+
+    // Month
+    const month = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    month.setAttribute('class', 'siklus-seg-month');
+    month.setAttribute('x', labelPos.x);
+    month.setAttribute('y', labelPos.y + 6);
+    month.setAttribute('text-anchor', 'middle');
+    month.textContent = phase.month;
+    labelsG.appendChild(month);
+
+    // Step count badge
+    const count = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    count.setAttribute('class', 'siklus-seg-count');
+    count.setAttribute('x', labelPos.x);
+    count.setAttribute('y', labelPos.y + 20);
+    count.setAttribute('text-anchor', 'middle');
+    count.textContent = `${phase.steps} Tahapan`;
+    labelsG.appendChild(count);
+  });
+
+  // Month ticks (12 bulan di luar ring)
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
+  months.forEach((m, i) => {
+    const angle = (i * 30) - 15; // start from top, offset to align with segments
+    const pos = polarToCartesian(CX, CY, R_TICK, angle);
+    const tick = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    tick.setAttribute('class', 'siklus-month-tick');
+    tick.setAttribute('x', pos.x);
+    tick.setAttribute('y', pos.y);
+    tick.setAttribute('text-anchor', 'middle');
+    tick.setAttribute('dominant-baseline', 'middle');
+    tick.textContent = m;
+    monthTicksG.appendChild(tick);
+
+    // Small tick line
+    const inner = polarToCartesian(CX, CY, R_OUTER + 3, angle);
+    const outer = polarToCartesian(CX, CY, R_OUTER + 8, angle);
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', inner.x);
+    line.setAttribute('y1', inner.y);
+    line.setAttribute('x2', outer.x);
+    line.setAttribute('y2', outer.y);
+    line.setAttribute('stroke', '#e8e6e1');
+    line.setAttribute('stroke-width', '1');
+    monthTicksG.appendChild(line);
+  });
+
+  // Legend
+  const uniquePhases = [
+    { id: 'phase-1', label: 'Perencanaan Awal', color: '#4a7ba7' },
+    { id: 'phase-2', label: 'Pagu & Renja', color: '#3d8b6a' },
+    { id: 'phase-3', label: 'Pembicaraan Pendahuluan', color: '#8b6ba7' },
+    { id: 'phase-4', label: 'Penyusunan RKA', color: '#d4884a' },
+    { id: 'phase-5', label: 'Penelaahan & Pengesahan', color: '#c75b7a' },
+    { id: 'phase-5', label: 'Pasca-APBN', color: '#c9a87c' }
+  ];
+
+  uniquePhases.forEach(p => {
+    const item = document.createElement('div');
+    item.className = 'siklus-legend-item';
+    item.innerHTML = `<div class="siklus-legend-dot" style="background:${p.color}"></div>${p.label}`;
+    item.addEventListener('click', () => {
+      if (p.id === 'phase-5' && p.label === 'Pasca-APBN') {
+        // Scroll to epilog
+        document.querySelector('.epilog').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        filterByPhase(p.id);
+      }
+    });
+    legendG.appendChild(item);
+  });
+
+  // ========== INTERACTIVITY ==========
+  const segments = document.querySelectorAll('.siklus-segment');
+  const wrapper = document.querySelector('.siklus-wrapper');
+
+  segments.forEach(seg => {
+    seg.addEventListener('mouseenter', (e) => {
+      const idx = parseInt(seg.dataset.index);
+      const phase = siklusData[idx];
+
+      // Dim other segments
+      segments.forEach(s => {
+        if (s !== seg) s.classList.add('dimmed');
+      });
+
+      // Show tooltip
+      tooltipTitle.textContent = `${phase.label} · ${phase.month}`;
+      tooltipList.innerHTML = phase.items.map(item => `<li>${item}</li>`).join('');
+      tooltip.classList.add('visible');
+
+      // Position tooltip
+      const rect = wrapper.getBoundingClientRect();
+      const svgRect = svg.getBoundingClientRect();
+      const segRect = seg.getBoundingClientRect();
+      const x = segRect.left + segRect.width / 2 - rect.left;
+      const y = segRect.top - rect.top - 10;
+      tooltip.style.left = `${x}px`;
+      tooltip.style.top = `${y}px`;
+      tooltip.style.transform = `translate(-50%, -100%)`;
+    });
+
+    seg.addEventListener('mouseleave', () => {
+      segments.forEach(s => s.classList.remove('dimmed'));
+      tooltip.classList.remove('visible');
+    });
+
+    seg.addEventListener('click', () => {
+      const phaseId = seg.dataset.phase;
+      filterByPhase(phaseId);
+    });
+  });
+
+  function filterByPhase(phaseId) {
+    // Update slicer
+    document.querySelectorAll('.slicer-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.filter === phaseId);
+    });
+
+    // Update timeline
+    document.querySelectorAll('.phase-group').forEach(group => {
+      if (group.dataset.phase === phaseId) {
+        group.classList.remove('hidden');
+      } else {
+        group.classList.add('hidden');
+      }
+    });
+
+    // Update segments
+    segments.forEach(s => {
+      if (s.dataset.phase === phaseId) {
+        s.classList.add('active');
+        s.classList.remove('dimmed');
+      } else {
+        s.classList.remove('active');
+        s.classList.add('dimmed');
+      }
+    });
+
+    // Scroll to timeline
+    document.querySelector('.timeline').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // Slicer buttons
+  document.querySelectorAll('.slicer-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const filter = btn.dataset.filter;
-      
-      buttons.forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.slicer-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
 
-      phaseGroups.forEach(group => {
+      document.querySelectorAll('.phase-group').forEach(group => {
         if (filter === 'all' || group.dataset.phase === filter) {
           group.classList.remove('hidden');
         } else {
           group.classList.add('hidden');
         }
+      });
+
+      // Reset segments
+      segments.forEach(s => {
+        s.classList.remove('active', 'dimmed');
       });
     });
   });
